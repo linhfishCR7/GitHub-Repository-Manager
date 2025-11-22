@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repository Manager</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-github"></i> GitHub Repo Manager
+            </a>
+            <div class="d-flex align-items-center">
+                <span id="rateLimitInfo" class="text-light me-3 small"></span>
+                <button class="btn btn-outline-light btn-sm" id="logoutBtn" style="display: none;">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid mt-4">
+        <!-- Login Section -->
+        <div id="loginSection" class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="bi bi-key-fill"></i> GitHub Authentication
+                        </h3>
+                        <p class="text-muted small">
+                            Enter your GitHub Personal Access Token (PAT) to manage your repositories.
+                            <a href="https://github.com/settings/tokens" target="_blank">Create a token</a>
+                        </p>
+                        <div class="mb-3">
+                            <label for="tokenInput" class="form-label">Personal Access Token</label>
+                            <input type="password" class="form-control" id="tokenInput" 
+                                   placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="rememberToken">
+                            <label class="form-check-label" for="rememberToken">
+                                Remember me (uses localStorage)
+                            </label>
+                        </div>
+                        <button class="btn btn-primary w-100" id="loginBtn">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                        <div class="alert alert-info mt-3 small mb-0">
+                            <strong>Required Scopes:</strong> repo, delete_repo, admin:repo_hook
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application Section -->
+        <div id="appSection" style="display: none;">
+            <!-- User Info & Controls -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <h5 class="mb-0">
+                                        <img id="userAvatar" src="" alt="" class="rounded-circle me-2" width="40" height="40">
+                                        <span id="userName"></span>
+                                    </h5>
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                        <button class="btn btn-sm btn-primary" id="createRepoBtn">
+                                            <i class="bi bi-plus-circle-fill"></i> New Repository
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" id="refreshBtn">
+                                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" id="exportBtn">
+                                            <i class="bi bi-download"></i> Export
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" id="settingsBtn">
+                                            <i class="bi bi-gear-fill"></i> Settings
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" id="darkModeToggle">
+                                            <i class="bi bi-moon-fill"></i> Dark Mode
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search, Filter & Bulk Actions -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="searchInput" 
+                                           placeholder="Search repositories...">
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select" id="sortSelect">
+                                        <option value="name">Name (A-Z)</option>
+                                        <option value="name-desc">Name (Z-A)</option>
+                                        <option value="created">Created (Oldest)</option>
+                                        <option value="created-desc">Created (Newest)</option>
+                                        <option value="updated" selected>Updated (Oldest)</option>
+                                        <option value="updated-desc">Updated (Newest)</option>
+                                        <option value="stars">Stars (Low-High)</option>
+                                        <option value="stars-desc">Stars (High-Low)</option>
+                                        <option value="size">Size (Small-Large)</option>
+                                        <option value="size-desc">Size (Large-Small)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select" id="visibilityFilter">
+                                        <option value="all">All Repositories</option>
+                                        <option value="public">Public Only</option>
+                                        <option value="private">Private Only</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="btn-group w-100" role="group">
+                                        <button class="btn btn-outline-danger" id="bulkDeleteBtn" disabled>
+                                            <i class="bi bi-trash"></i> Delete Selected
+                                        </button>
+                                        <button class="btn btn-outline-warning" id="bulkPrivateBtn" disabled>
+                                            <i class="bi bi-lock"></i> Make Private
+                                        </button>
+                                        <button class="btn btn-outline-success" id="bulkPublicBtn" disabled>
+                                            <i class="bi bi-unlock"></i> Make Public
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repository List -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    Repositories <span id="repoCount" class="badge bg-primary">0</span>
+                                </h5>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
+                                    <label class="form-check-label" for="selectAllCheckbox">
+                                        Select All
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="loadingSpinner" class="text-center p-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                            <div id="repositoryList" class="list-group list-group-flush"></div>
+                            <div id="emptyState" class="text-center p-5" style="display: none;">
+                                <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                <p class="text-muted mt-3">No repositories found</p>
+                            </div>
+                        </div>
+                        <!-- Pagination Controls -->
+                        <div class="card-footer bg-white" id="paginationContainer" style="display: none;">
+                            <nav aria-label="Repository pagination">
+                                <ul class="pagination pagination-sm justify-content-center mb-0" id="paginationControls">
+                                </ul>
+                            </nav>
+                            <div class="text-center mt-2 small text-muted" id="paginationInfo"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="settingsModalLabel">
+                        <i class="bi bi-gear-fill"></i> Display Settings
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Display Mode -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-layout-three-columns"></i> Display Mode
+                        </label>
+                        <p class="text-muted small mb-3">Choose how repositories are displayed</p>
+                        <div class="row g-3">
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="displayMode" id="displayModeList" value="list" checked>
+                                <label class="btn btn-outline-primary w-100 d-flex flex-column align-items-center py-3" for="displayModeList">
+                                    <i class="bi bi-list-ul" style="font-size: 1.5rem;"></i>
+                                    <span class="mt-2 small">List</span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">Full details</span>
+                                </label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="displayMode" id="displayModeGrid" value="grid">
+                                <label class="btn btn-outline-primary w-100 d-flex flex-column align-items-center py-3" for="displayModeGrid">
+                                    <i class="bi bi-grid-3x3-gap" style="font-size: 1.5rem;"></i>
+                                    <span class="mt-2 small">Grid</span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">Card layout</span>
+                                </label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="displayMode" id="displayModeCompact" value="compact">
+                                <label class="btn btn-outline-primary w-100 d-flex flex-column align-items-center py-3" for="displayModeCompact">
+                                    <i class="bi bi-list-task" style="font-size: 1.5rem;"></i>
+                                    <span class="mt-2 small">Compact</span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">Minimal info</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Pagination Settings -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-file-earmark-break"></i> Pagination
+                        </label>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="paginationEnabled">
+                            <label class="form-check-label" for="paginationEnabled">
+                                Enable pagination
+                            </label>
+                        </div>
+                        <div id="paginationSettings" style="display: none;">
+                            <label for="itemsPerPage" class="form-label small">Items per page</label>
+                            <select class="form-select form-select-sm" id="itemsPerPage">
+                                <option value="10">10 repositories</option>
+                                <option value="25">25 repositories</option>
+                                <option value="50" selected>50 repositories</option>
+                                <option value="100">100 repositories</option>
+                            </select>
+                            <p class="text-muted small mt-2 mb-0">
+                                <i class="bi bi-info-circle"></i> Navigate through repositories using page controls
+                            </p>
+                        </div>
+                        <div id="paginationDisabledInfo" style="display: block;">
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-info-circle"></i> All repositories shown in a scrollable list
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="resetSettingsBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset to Defaults
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveSettingsBtn">
+                        <i class="bi bi-check-lg"></i> Apply Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Repository Modal -->
+    <div class="modal fade" id="createRepoModal" tabindex="-1" aria-labelledby="createRepoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createRepoModalLabel">
+                        <i class="bi bi-plus-circle-fill"></i> Create New Repository
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createRepoForm">
+                        <!-- Repository Name -->
+                        <div class="mb-3">
+                            <label for="repoName" class="form-label">
+                                Repository Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="repoName" required
+                                   placeholder="my-awesome-project" pattern="[a-zA-Z0-9._-]+"
+                                   title="Only letters, numbers, hyphens, underscores, and periods allowed">
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Only letters, numbers, hyphens, underscores, and periods
+                            </div>
+                            <div class="invalid-feedback" id="repoNameError"></div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="repoDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="repoDescription" rows="2"
+                                      placeholder="A short description of your repository (optional)"></textarea>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Optional but recommended
+                            </div>
+                        </div>
+
+                        <!-- Visibility -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-eye-fill"></i> Visibility
+                            </label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="repoVisibility"
+                                       id="repoPublic" value="public" checked>
+                                <label class="form-check-label" for="repoPublic">
+                                    <i class="bi bi-unlock-fill"></i> <strong>Public</strong>
+                                    <span class="text-muted small d-block">Anyone can see this repository</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="repoVisibility"
+                                       id="repoPrivate" value="private">
+                                <label class="form-check-label" for="repoPrivate">
+                                    <i class="bi bi-lock-fill"></i> <strong>Private</strong>
+                                    <span class="text-muted small d-block">Only you can see this repository</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Initialize Options -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-gear-fill"></i> Initialize Repository
+                            </label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="initWithReadme" checked>
+                                <label class="form-check-label" for="initWithReadme">
+                                    Add a README file
+                                    <span class="text-muted small d-block">Recommended to initialize with a README</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- .gitignore Template -->
+                        <div class="mb-3">
+                            <label for="gitignoreTemplate" class="form-label">
+                                <i class="bi bi-file-earmark-x"></i> .gitignore Template
+                            </label>
+                            <select class="form-select" id="gitignoreTemplate">
+                                <option value="">None</option>
+                                <option value="Node">Node</option>
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="Ruby">Ruby</option>
+                                <option value="Go">Go</option>
+                                <option value="Rust">Rust</option>
+                                <option value="C++">C++</option>
+                                <option value="C">C</option>
+                                <option value="CSharp">C#</option>
+                                <option value="Swift">Swift</option>
+                                <option value="Kotlin">Kotlin</option>
+                                <option value="PHP">PHP</option>
+                                <option value="R">R</option>
+                                <option value="Dart">Dart</option>
+                                <option value="VisualStudio">Visual Studio</option>
+                                <option value="JetBrains">JetBrains</option>
+                                <option value="macOS">macOS</option>
+                                <option value="Windows">Windows</option>
+                                <option value="Linux">Linux</option>
+                            </select>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Choose a template for files to ignore
+                            </div>
+                        </div>
+
+                        <!-- License -->
+                        <div class="mb-3">
+                            <label for="licenseTemplate" class="form-label">
+                                <i class="bi bi-file-earmark-text"></i> License
+                            </label>
+                            <select class="form-select" id="licenseTemplate">
+                                <option value="">None</option>
+                                <option value="mit">MIT License</option>
+                                <option value="apache-2.0">Apache License 2.0</option>
+                                <option value="gpl-3.0">GNU GPLv3</option>
+                                <option value="bsd-3-clause">BSD 3-Clause</option>
+                                <option value="bsd-2-clause">BSD 2-Clause</option>
+                                <option value="lgpl-3.0">GNU LGPLv3</option>
+                                <option value="agpl-3.0">GNU AGPLv3</option>
+                                <option value="mpl-2.0">Mozilla Public License 2.0</option>
+                                <option value="unlicense">The Unlicense</option>
+                            </select>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Choose a license for your code
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="createRepoSubmitBtn">
+                        <i class="bi bi-plus-circle-fill"></i> Create Repository
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/auth.js"></script>
+    <script src="js/github-api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+

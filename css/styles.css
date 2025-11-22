@@ -1,0 +1,519 @@
+/* Custom Styles for GitHub Repository Manager */
+
+:root {
+    --primary-color: #0d6efd;
+    --danger-color: #dc3545;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --dark-bg: #1a1a1a;
+    --dark-card: #2d2d2d;
+    --dark-text: #e0e0e0;
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .card {
+    background-color: var(--dark-card);
+    color: var(--dark-text);
+    border-color: #444;
+}
+
+body.dark-mode .card-header {
+    background-color: #333 !important;
+    border-bottom-color: #444;
+}
+
+body.dark-mode .list-group-item {
+    background-color: var(--dark-card);
+    color: var(--dark-text);
+    border-color: #444;
+}
+
+body.dark-mode .list-group-item:hover {
+    background-color: #3a3a3a;
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background-color: #333;
+    color: var(--dark-text);
+    border-color: #444;
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode .form-select:focus {
+    background-color: #3a3a3a;
+    color: var(--dark-text);
+    border-color: var(--primary-color);
+}
+
+body.dark-mode .btn-outline-primary,
+body.dark-mode .btn-outline-success,
+body.dark-mode .btn-outline-danger,
+body.dark-mode .btn-outline-warning,
+body.dark-mode .btn-outline-secondary {
+    color: var(--dark-text);
+}
+
+/* Repository List Item Styles */
+.repo-item {
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+}
+
+.repo-item:hover {
+    background-color: #f8f9fa;
+    border-left-color: var(--primary-color);
+    transform: translateX(2px);
+}
+
+body.dark-mode .repo-item:hover {
+    background-color: #3a3a3a;
+}
+
+.repo-item.selected {
+    background-color: #e7f3ff;
+    border-left-color: var(--primary-color);
+}
+
+body.dark-mode .repo-item.selected {
+    background-color: #1a3a52;
+}
+
+.repo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.repo-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #0969da;
+    text-decoration: none;
+    margin: 0;
+}
+
+body.dark-mode .repo-name {
+    color: #58a6ff;
+}
+
+.repo-name:hover {
+    text-decoration: underline;
+}
+
+.repo-description {
+    color: #656d76;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+body.dark-mode .repo-description {
+    color: #8b949e;
+}
+
+.repo-meta {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: #656d76;
+}
+
+body.dark-mode .repo-meta {
+    color: #8b949e;
+}
+
+.repo-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.repo-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+/* Badge Styles */
+.badge-private {
+    background-color: #bf8700;
+}
+
+.badge-public {
+    background-color: #1a7f37;
+}
+
+.badge-fork {
+    background-color: #6e7781;
+}
+
+.badge-archived {
+    background-color: #6e7781;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-overlay .spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Toast Styles */
+.toast {
+    min-width: 300px;
+}
+
+.toast-success {
+    border-left: 4px solid var(--success-color);
+}
+
+.toast-error {
+    border-left: 4px solid var(--danger-color);
+}
+
+.toast-warning {
+    border-left: 4px solid var(--warning-color);
+}
+
+.toast-info {
+    border-left: 4px solid var(--primary-color);
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .repo-actions {
+        width: 100%;
+    }
+    
+    .repo-actions .btn {
+        flex: 1;
+    }
+    
+    .repo-meta {
+        font-size: 0.8rem;
+    }
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: #2d2d2d;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: #555;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: #777;
+}
+
+/* Grid View Styles */
+.repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.repo-grid-item {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 16px;
+    background: white;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+body.dark-mode .repo-grid-item {
+    background-color: var(--dark-card);
+    border-color: #444;
+}
+
+.repo-grid-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+}
+
+body.dark-mode .repo-grid-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.repo-grid-item.selected {
+    background-color: #e7f3ff;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
+}
+
+body.dark-mode .repo-grid-item.selected {
+    background-color: #1a3a52;
+}
+
+.repo-grid-item .repo-header {
+    margin-bottom: 12px;
+}
+
+.repo-grid-item .repo-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #d0d7de;
+}
+
+body.dark-mode .repo-grid-item .repo-actions {
+    border-top-color: #444;
+}
+
+/* Compact View Styles */
+.repo-compact {
+    padding: 8px 16px !important;
+}
+
+.repo-compact .repo-header {
+    margin-bottom: 4px;
+}
+
+.repo-compact .repo-name {
+    font-size: 0.95rem;
+}
+
+.repo-compact .repo-description {
+    display: none;
+}
+
+.repo-compact .repo-meta {
+    font-size: 0.75rem;
+    gap: 10px;
+}
+
+.repo-compact .repo-actions .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.repo-compact .repo-actions .btn i {
+    font-size: 0.85rem;
+}
+
+/* Pagination Styles */
+.pagination {
+    margin: 0;
+}
+
+.pagination .page-link {
+    color: var(--primary-color);
+    border-color: #dee2e6;
+}
+
+body.dark-mode .pagination .page-link {
+    background-color: var(--dark-card);
+    border-color: #444;
+    color: var(--dark-text);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #6c757d;
+}
+
+body.dark-mode .pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    background-color: #2d2d2d;
+}
+
+.pagination .page-link:hover {
+    background-color: #e9ecef;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background-color: #3a3a3a;
+}
+
+#paginationInfo {
+    font-size: 0.85rem;
+}
+
+/* Settings Modal Styles */
+.btn-check:checked + .btn-outline-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+body.dark-mode .modal-content {
+    background-color: var(--dark-card);
+    color: var(--dark-text);
+}
+
+body.dark-mode .modal-header {
+    border-bottom-color: #444;
+}
+
+body.dark-mode .modal-footer {
+    border-top-color: #444;
+}
+
+/* Responsive Grid View */
+@media (max-width: 768px) {
+    .repo-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 15px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+    .repo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1201px) {
+    .repo-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* List View Container */
+.repo-list {
+    /* Default list styles already defined */
+}
+
+/* Ensure proper spacing for different views */
+#repositoryList.list-group {
+    /* List view - default */
+}
+
+#repositoryList.grid-view {
+    /* Grid view applied via class */
+}
+
+#repositoryList.compact-view {
+    /* Compact view applied via class */
+}
+
+/* Create Repository Modal Styles */
+#createRepoModal .form-check-label {
+    cursor: pointer;
+}
+
+#createRepoModal .form-check-label strong {
+    display: inline-block;
+    margin-bottom: 2px;
+}
+
+#createRepoModal .form-check {
+    padding: 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+#createRepoModal .form-check:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+body.dark-mode #createRepoModal .form-check:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+#createRepoModal .form-check-input:checked + .form-check-label {
+    color: var(--bs-primary);
+}
+
+body.dark-mode #createRepoModal .form-check-input:checked + .form-check-label {
+    color: #4dabf7;
+}
+
+#createRepoModal .invalid-feedback {
+    display: block;
+}
+
+/* Dark mode for form controls in create modal */
+body.dark-mode #createRepoModal .form-control,
+body.dark-mode #createRepoModal .form-select {
+    background-color: #2d3748;
+    border-color: #4a5568;
+    color: var(--dark-text);
+}
+
+body.dark-mode #createRepoModal .form-control:focus,
+body.dark-mode #createRepoModal .form-select:focus {
+    background-color: #2d3748;
+    border-color: #4dabf7;
+    color: var(--dark-text);
+}
+
+body.dark-mode #createRepoModal .form-control::placeholder {
+    color: #a0aec0;
+}
+
+body.dark-mode #createRepoModal .form-text {
+    color: #a0aec0;
+}
+
+body.dark-mode #createRepoModal .form-check-input {
+    background-color: #2d3748;
+    border-color: #4a5568;
+}
+
+body.dark-mode #createRepoModal .form-check-input:checked {
+    background-color: #4dabf7;
+    border-color: #4dabf7;
+}
+
